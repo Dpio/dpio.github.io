@@ -7,8 +7,8 @@
   <meta name="description" content="Karta Pizzerii O.K. — Gorzów Wielkopolski. Pizza, dania z kuchni i dodatki. Sprawdź składniki, ceny oraz kontakt z lokalem.">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="menu.css">
-  <script src="menu.js" defer></script>
+  <link rel="stylesheet" href="menu.css?v=2">
+  <script src="menu.js?v=2" defer></script>
 </head>
 <body class="karta">
   <a class="skip" href="#karta-dan">Przejdź do karty dań</a>
@@ -22,6 +22,13 @@
       <nav class="k-cities" aria-label="Wybierz kartę dla miasta"><a href="menu-gorzow.html" aria-current="page">Gorzów Wlkp.</a><a href="menu-szczecin.html">Szczecin</a></nav>
       <p class="k-addresses">Gorzów Wielkopolski · ul. K.E.N. 6i i ul. Górczyńska 23</p>
     </div></div>
+    <section class="shop-tools k-wrap" id="menu-tools" aria-label="Wyszukiwanie i filtrowanie karty" hidden>
+      <div class="shop-search-row">
+        <label class="shop-search"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="dish-query" type="search" aria-label="Szukaj dania lub składnika" placeholder="Szukaj dania lub składnika"></label>
+        <button class="shop-open" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg> Koszyk <span data-count>0</span></button>
+      </div>
+      <div class="shop-filters"><button type="button" data-filter="hot" aria-pressed="false">Ostre</button><button type="button" data-filter="veg" aria-pressed="false">Wegetariańskie</button><button class="shop-reset" type="button" hidden>Wyczyść filtry</button><span id="results" role="status"></span></div>
+    </section>
     <div class="k-wrap k-layout">
       <nav class="k-index" aria-label="Kategorie menu">
         <div class="k-wide-index">
@@ -57,6 +64,7 @@
         </details>
       </nav>
       <div>
+        <p id="no-results" hidden>Brak pasujących dań. Spróbuj innego składnika lub wyłącz filtr.</p>
         <section class="k-category" id="pizza" aria-labelledby="pizza-title" tabindex="-1">
           <h2 id="pizza-title">Pizza</h2>
           <p class="k-note">Min. 300 g · Średnica 30 lub 40 cm. O cenę wybranego rozmiaru zapytaj w lokalu.</p>
@@ -436,6 +444,15 @@
       </div>
     </div>
   </main>
+  <button class="shop-open shop-float" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg> Zobacz koszyk <span data-count>0</span></button>
+  <span id="basket-status" class="shop-sr" role="status"></span>
+  <dialog class="basket" aria-labelledby="basket-title" data-city="gorzow">
+    <div class="basket-head"><div><p>Gorzów Wielkopolski</p><h2 id="basket-title">Twój koszyk</h2></div><button type="button" data-close autofocus aria-label="Zamknij koszyk">×</button></div>
+    <p class="basket-empty">Koszyk jest pusty. Wybierz dania z karty.</p>
+    <ul class="basket-list" aria-label="Wybrane dania"></ul>
+    <div class="basket-summary"><p>Suma dań <strong data-total>0,00 zł</strong></p><small>Ceny z karty. Opakowania i dowóz ustalisz w lokalu.</small></div>
+    <p class="basket-info">To lista do zamówienia telefonicznego. Aby złożyć zamówienie, zadzwoń do lokalu.</p><div class="basket-contact" aria-label="Zadzwoń do lokalu"><a href="tel:+48957288700">K.E.N. 6i</a><a href="tel:+48957208996">Panorama</a></div>
+  </dialog>
   <footer class="k-footer"><div class="k-wrap"><a href="index.html">Pizzeria O.K.</a><a href="#karta-dan">Początek karty</a><a href="index.html#lokale">Adresy i telefony</a></div></footer>
 </body>
 </html>
