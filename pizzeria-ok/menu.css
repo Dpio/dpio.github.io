@@ -54,8 +54,61 @@
   .karta .k-price { font-size: 1rem; }
 }
 @media print {
+  .shop-tools, .shop-add, .shop-float, .basket { display: none !important; }
   .karta header, .karta .k-crumb, .karta .k-index, .karta .k-footer { display: none; }
   .karta .k-cities a:not([aria-current]) { display: none; }
   .karta .k-layout { display: block; }
   .karta .k-item { break-inside: avoid; }
+}
+
+.karta [hidden] { display: none !important; }
+.shop-tools { padding-top: 1.65rem; }
+.shop-search-row, .shop-filters, .shop-open, .shop-search, .basket-quantity, .basket-contact { display: flex; align-items: center; gap: .65rem; }
+.shop-search-row { gap: .9rem; }
+.shop-search { flex: 1; background: #fff; padding-inline: 1rem; border: 1px solid var(--rule); border-radius: .65rem; }
+.shop-search:focus-within { outline: 2px solid var(--tomato); outline-offset: 2px; }
+.shop-search input { width: 100%; min-width: 0; height: 50px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; }
+.shop-search svg, .shop-open svg { flex: none; }
+.shop-open { border: 0; border-radius: 2rem; background: var(--ink); color: white; font-weight: 700; min-height: 48px; padding: .65rem 1rem; }
+.shop-open [data-count] { padding: .12em .5em; border-radius: 20px; background: var(--lime); color: var(--ink); font-variant-numeric: tabular-nums; }
+.shop-filters { flex-wrap: wrap; margin-top: .8rem; }
+.shop-filters button { color: var(--ink); border: 1px solid var(--rule); border-radius: 2rem; background: transparent; padding: .45rem .9rem; min-height: 40px; }
+.shop-filters button[aria-pressed=true] { color: white; background: var(--tomato); border-color: var(--tomato); }
+.shop-filters .shop-reset { border: none; text-decoration: underline; }
+#results { margin-left: auto; font-size: .9rem; color: var(--muted); }
+.karta .k-layout:has(.k-index[hidden]) { display: block; }
+.karta .k-item-heading { align-items: center; gap: .65rem; }
+.karta .k-item-heading h3 { flex: 1; }
+.shop-add { flex: none; border: 1px solid #89978b; background: transparent; color: var(--tomato); width: 42px; height: 42px; border-radius: 50%; font-size: 1.5rem; line-height: 1; }
+.shop-add:hover, .shop-add:focus-visible { background: var(--lime); }
+.shop-float { position: fixed; right: max(5%, calc((100% - 1120px)/2)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 4; box-shadow: 0 3px 16px #11201644; }
+.karta:has(.shop-float:not([hidden])) .k-footer { padding-bottom: 6rem; }
+.basket { position: fixed; inset: 0 0 0 auto; margin: 0; border: 0; width: min(460px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; overflow-y: auto; padding: clamp(20px, 3vw, 36px); color: var(--ink); background: var(--paper); }
+.basket::backdrop { background: #0c190f99; }
+body:has(.basket[open]) { overflow: hidden; }
+.basket-head, .basket-summary > p { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.basket-head { border-bottom: 2px solid var(--ink); padding-bottom: 1rem; }
+.basket-head h2 { font: 400 2.6rem/1.1 var(--serif); letter-spacing: -.05em; }
+.basket-head p { font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
+.basket button { color: var(--ink); border: 1px solid var(--rule); background: transparent; border-radius: 50%; min-width: 40px; height: 40px; }
+.basket [data-close] { font-size: 1.4rem; }
+.basket-list { list-style: none; margin: 0; padding: 0; }
+.basket-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .3rem .6rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.basket-list small, .basket-quantity { grid-column: 1/-1; }
+.basket-list small, .basket-summary small, .basket-info { color: var(--muted); }
+.basket-quantity { margin-top: .45rem; font-variant-numeric: tabular-nums; }
+.basket-quantity [data-action=remove] { margin-left: auto; border: 0; border-radius: 0; text-decoration: underline; }
+.basket-summary { padding: 1rem 0; }
+.basket-summary > p { font-size: 1.2rem; }
+.basket-empty, .basket-info { margin: 1rem 0; }
+.basket-contact { flex-wrap: wrap; }
+.basket-contact a { padding: .6rem .9rem; border: 1px solid var(--rule); border-radius: 2rem; text-decoration: none; font-weight: 600; }
+.shop-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 600px) {
+  .shop-search-row { flex-wrap: wrap; }
+  .shop-search { flex-basis: 100%; }
+  .shop-open { min-height: 44px; }
+  .shop-filters { gap: .4rem; }
+  #results { margin-left: 0; }
+  .karta .k-item-heading { gap: .45rem; }
 }
