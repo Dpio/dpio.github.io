@@ -42,7 +42,16 @@ const summary = dialog.querySelector(".basket-summary");
 const announcer = document.querySelector("#basket-status");
 const floatingCart = document.querySelector(".shop-float");
 const money = new Intl.NumberFormat("pl-PL", {style: "currency", currency: "PLN"});
-const storageKey = "pizzeria-ok:przy-stole:koszyk:v1:" + dialog.dataset.city;
+const legacyKey = "pizzeria-ok:przy-stole:koszyk:v1:" + dialog.dataset.city;
+const picker = document.querySelector(".branch-picker");
+const storageKey = picker ? "pizzeria-ok:przy-stole:koszyk:v2:gorzow" : legacyKey;
+const preferenceKey = "pizzeria-ok:przy-stole:gorzow:lokal";
+const branches = {ken: "K.E.N.", panorama: "Panorama"};
+const previous = document.querySelector(".previous-basket");
+const assign = previous?.querySelector("[data-assign]");
+const phones = [...dialog.querySelectorAll(".basket-contact a")];
+let branch = "ken";
+let cityBaskets = {ken: {}, panorama: {}, pending: {}};
 const catalog = new Map();
 let basket = new Map();
 let canStore = true;
@@ -113,31 +122,87 @@ reset.addEventListener("click", () => {
   search.focus();
 });
 
+function validItems(records) {
+  return new Map(Object.entries(records || {}).filter(([id, n]) => catalog.has(id) && Number.isInteger(n) && n > 0 && n <= 99));
+}
+
 function loadBasket() {
-  if (!canStore) return;
-  try {
-    const records = JSON.parse(localStorage.getItem(storageKey) || "{}");
-    basket = new Map(Object.entries(records || {}).filter(([id, n]) => catalog.has(id) && Number.isInteger(n) && n > 0 && n <= 99));
-  } catch { /* An unreadable saved basket can be replaced on the next change. */ }
+  if (canStore) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (picker) {
+        cityBaskets = saved || {ken: {}, panorama: {}, pending: JSON.parse(localStorage.getItem(legacyKey)) || {}};
+      } else {
+        basket = validItems(saved);
+      }
+    } catch { /* The in-memory baskets also work when storage is disabled. */ }
+  }
+  if (picker) basket = validItems(cityBaskets[branch]);
+}
+
+function writeBasket(target, update) {
+  function commit() {
+    loadBasket();
+    const items = picker ? validItems(cityBaskets[target]) : basket;
+    update(items);
+    const records = Object.fromEntries(items);
+    if (picker) cityBaskets[target] = records;
+    try { localStorage.setItem(storageKey, JSON.stringify(picker ? cityBaskets : records)); }
+    catch { canStore = false; }
+    basket = picker ? validItems(cityBaskets[branch]) : items;
+    renderBasket();
+  }
+  if (navigator.locks && canStore) return navigator.locks.request(storageKey, commit);
+  commit();
 }
 
 function changeQuantity(item, delta) {
-  if (navigator.locks && canStore) return navigator.locks.request(storageKey, () => applyQuantity(item, delta));
-  applyQuantity(item, delta);
+  const target = branch;
+  writeBasket(target, items => {
+    const next = Math.min(99, Math.max(0, (items.get(item.id) || 0) + delta));
+    if (next) items.set(item.id, next);
+    else items.delete(item.id);
+    announcer.textContent = item.name + " — " + (picker ? branches[target] : "Szczecin") + ", w koszyku: " + next;
+  });
 }
 
-function applyQuantity(item, delta) {
+function selectBranch(value) {
+  branch = Object.hasOwn(branches, value) ? value : "ken";
+  for (const radio of picker.querySelectorAll("input")) radio.checked = radio.value === branch;
+  for (const label of document.querySelectorAll("[data-branch-name]")) label.textContent = branches[branch];
+  for (const phone of phones) phone.hidden = phone.dataset.branch !== branch;
+  assign.textContent = "Przypisz do " + branches[branch];
+  try { localStorage.setItem(preferenceKey, branch); } catch { /* Selection stays active in this page. */ }
+  if (location.protocol !== "file:") {
+    const url = new URL(location.href);
+    url.searchParams.set("lokal", branch);
+    history.replaceState(null, "", url);
+  }
   loadBasket();
-  const next = Math.min(99, Math.max(0, (basket.get(item.id) || 0) + delta));
-  if (next) basket.set(item.id, next);
-  else basket.delete(item.id);
-  try { localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(basket))); }
-  catch { canStore = false; }
   renderBasket();
-  announcer.textContent = item.name + " — w koszyku: " + next;
+}
+
+if (picker) {
+  let initial = new URLSearchParams(location.search).get("lokal");
+  if (!Object.hasOwn(branches, initial)) {
+    try { initial = localStorage.getItem(preferenceKey); } catch { /* Default to K.E.N. */ }
+  }
+  selectBranch(initial);
+  picker.hidden = false;
+  picker.addEventListener("change", event => selectBranch(event.target.value));
+  assign.addEventListener("click", () => writeBasket(branch, items => {
+    for (const [id, n] of validItems(cityBaskets.pending)) {
+      const space = 99 - (items.get(id) || 0);
+      items.set(id, (items.get(id) || 0) + Math.min(n, space));
+      if (n > space) cityBaskets.pending[id] = n - space;
+      else delete cityBaskets.pending[id];
+    }
+    announcer.textContent = "Zaktualizowano koszyk lokalu " + branches[branch];
+  }));
 }
 
 function renderBasket() {
+  if (previous) previous.hidden = !validItems(cityBaskets.pending).size;
   let total = 0;
   let count = 0;
   const focused = document.activeElement;
